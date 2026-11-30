@@ -1,19 +1,24 @@
 <?php
-require_once __DIR__ . '/../config/database.php';
-require_once __DIR__ . '/../includes/auth.php';
-require_once __DIR__ . '/../includes/functions.php';
+require_once '../config/koneksi.php';
+require_once '../includes/auth.php';
+require_once '../includes/functions.php';
 wajibRole(['admin', 'petugas']);
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    http_response_code(405);
     exit('Metode tidak diizinkan.');
 }
 
-$id     = (int)($_POST['id'] ?? 0);
-$status = $_POST['status'] ?? '';
+$id     = 0;
+$status = '';
+if (isset($_POST['id'])) {
+    $id = (int)$_POST['id'];
+}
+if (isset($_POST['status'])) {
+    $status = $_POST['status'];
+}
 $r      = ambilReservasiById($conn, $id);
 
-if (!$r || !in_array($status, ['disetujui', 'ditolak'], true)) {
+if (!$r || ($status !== 'disetujui' && $status !== 'ditolak')) {
     exit('Data reservasi tidak valid.');
 }
 
@@ -21,12 +26,9 @@ if ($status === 'disetujui' && cekJadwalBentrok($conn, (int)$r['id_ruangan'], $r
     exit('Tidak dapat disetujui karena bentrok dengan reservasi lain yang sudah disetujui.');
 }
 
-try {
-    ubahStatusReservasi($conn, $id, $status);
+if (ubahStatusReservasi($conn, $id, $status)) {
     header('Location: index.php?pesan=status');
     exit;
-} catch (mysqli_sql_exception $e) {
-    error_log($e->getMessage());
-    http_response_code(500);
-    exit('Status belum berhasil diubah.');
+} else {
+    echo 'Status gagal diubah: ' . mysqli_error($conn);
 }

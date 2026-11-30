@@ -1,26 +1,32 @@
 <?php
-require_once __DIR__ . '/config/database.php';
-require_once __DIR__ . '/includes/auth.php';
+require_once 'config/koneksi.php';
+require_once 'includes/auth.php';
 wajibRole(['admin']);
 
 $users = [
-    ['Satria', 'satria', 'admin', 'admin'],
-    ['Bima', 'bima', 'petugas', 'petugas'],
+    ['nama' => 'Satria', 'username' => 'satria', 'password' => 'admin',   'role' => 'admin'],
+    ['nama' => 'Bima',   'username' => 'bima',   'password' => 'petugas', 'role' => 'petugas'],
 ];
 
-$stmt = $conn->prepare(
-    "INSERT INTO users (role_id, nama, username, password_hash)
-     VALUES ((SELECT id FROM roles WHERE nama = ?), ?, ?, ?)
-     ON DUPLICATE KEY UPDATE password_hash = VALUES(password_hash)"
-);
-
 foreach ($users as $u) {
-    try {
-        $hash = password_hash($u[2], PASSWORD_DEFAULT);
-        $stmt->bind_param('ssss', $u[3], $u[0], $u[1], $hash);
-        $stmt->execute();
-        echo 'Akun ' . $u[1] . ' berhasil dibuat<br>';
-    } catch (mysqli_sql_exception $e) {
-        echo 'Akun ' . $u[1] . ' gagal dibuat<br>';
+    $nama     = mysqli_real_escape_string($conn, $u['nama']);
+    $username = mysqli_real_escape_string($conn, $u['username']);
+    $hash     = password_hash($u['password'], PASSWORD_DEFAULT);
+    $hash     = mysqli_real_escape_string($conn, $hash);
+    $role     = mysqli_real_escape_string($conn, $u['role']);
+
+    $sql = "INSERT INTO users (role_id, nama, username, password_hash)
+            VALUES (
+                (SELECT id FROM roles WHERE nama = '$role'),
+                '$nama',
+                '$username',
+                '$hash'
+            )
+            ON DUPLICATE KEY UPDATE password_hash = '$hash'";
+
+    if (mysqli_query($conn, $sql)) {
+        echo 'Akun ' . $u['username'] . ' berhasil dibuat<br>';
+    } else {
+        echo 'Akun ' . $u['username'] . ' gagal dibuat: ' . mysqli_error($conn) . '<br>';
     }
 }

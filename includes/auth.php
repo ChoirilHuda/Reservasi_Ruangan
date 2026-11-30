@@ -1,19 +1,23 @@
 <?php
-if (session_status() !== PHP_SESSION_ACTIVE) {
+if (!isset($_SESSION)) {
     session_name('reservasi_sesi');
     session_start();
 }
 
-function wajibLogin(): void {
+function wajibLogin() {
     if (empty($_SESSION['user_id'])) {
         header('Location: /Tugas_P13/login.php');
         exit;
     }
 }
 
-function wajibRole(array $roles): void {
+function wajibRole($roles) {
     wajibLogin();
-    if (!in_array($_SESSION['role'] ?? '', $roles, true)) {
+    $role_user = '';
+    if (isset($_SESSION['role'])) {
+        $role_user = $_SESSION['role'];
+    }
+    if (!in_array($role_user, $roles, true)) {
         http_response_code(403);
         exit('Anda tidak memiliki hak akses.');
     }

@@ -1,11 +1,17 @@
 <?php
-require_once __DIR__ . '/../config/database.php';
-require_once __DIR__ . '/../includes/auth.php';
-require_once __DIR__ . '/../includes/functions.php';
+require_once '../config/koneksi.php';
+require_once '../includes/auth.php';
+require_once '../includes/functions.php';
 wajibRole(['admin', 'petugas']);
 
-$awal  = $_GET['awal'] ?? date('Y') . '-01-01';
-$akhir = $_GET['akhir'] ?? date('Y') . '-12-31';
+$awal = date('Y') . '-01-01';
+if (isset($_GET['awal'])) {
+    $awal = $_GET['awal'];
+}
+$akhir = date('Y') . '-12-31';
+if (isset($_GET['akhir'])) {
+    $akhir = $_GET['akhir'];
+}
 $error = '';
 
 if ($akhir < $awal) {
@@ -29,7 +35,7 @@ $nama_bulan = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
 $judul = 'Laporan Rekap';
 $menu = 'laporan';
 $root = '../';
-require __DIR__ . '/../includes/header.php';
+require '../includes/header.php';
 ?>
 <div class="judul">
   <div>
@@ -125,4 +131,4 @@ require __DIR__ . '/../includes/header.php';
     </table>
   </div>
 </section>
-<?php require __DIR__ . '/../includes/footer.php'; ?>
+<?php require '../includes/footer.php'; ?>

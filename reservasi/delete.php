@@ -1,20 +1,21 @@
 <?php
-require_once __DIR__ . '/../config/database.php';
-require_once __DIR__ . '/../includes/auth.php';
-require_once __DIR__ . '/../includes/functions.php';
+require_once '../config/koneksi.php';
+require_once '../includes/auth.php';
+require_once '../includes/functions.php';
 wajibRole(['admin', 'petugas']);
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    http_response_code(405);
     exit('Metode tidak diizinkan.');
 }
 
-try {
-    hapusReservasi($conn, (int)($_POST['id'] ?? 0));
+$id = 0;
+if (isset($_POST['id'])) {
+    $id = (int)$_POST['id'];
+}
+
+if (hapusReservasi($conn, $id)) {
     header('Location: index.php?pesan=terhapus');
     exit;
-} catch (mysqli_sql_exception $e) {
-    error_log($e->getMessage());
-    http_response_code(500);
-    exit('Data belum berhasil dihapus.');
+} else {
+    echo 'Data gagal dihapus: ' . mysqli_error($conn);
 }

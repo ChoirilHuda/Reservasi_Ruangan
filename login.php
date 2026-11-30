@@ -1,24 +1,28 @@
 <?php
 session_name('reservasi_sesi');
 session_start();
-require_once __DIR__ . '/config/database.php';
+require_once 'config/koneksi.php';
 
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $username = trim($_POST['username'] ?? '');
-    $password = $_POST['password'] ?? '';
+    $username = '';
+    if (isset($_POST['username'])) {
+        $username = trim($_POST['username']);
+    }
+    $password = '';
+    if (isset($_POST['password'])) {
+        $password = $_POST['password'];
+    }
 
-    $stmt = $conn->prepare(
-      "SELECT u.id, u.nama, u.password_hash, r.nama AS role
-       FROM users u JOIN roles r ON r.id = u.role_id
-       WHERE u.username = ? AND u.aktif = 1"
-    );
-    $stmt->bind_param('s', $username);
-    $stmt->execute();
-    $user = $stmt->get_result()->fetch_assoc();
+    $username_aman = mysqli_real_escape_string($conn, $username);
+    $sql = "SELECT u.id, u.nama, u.password_hash, r.nama AS role
+            FROM users u
+            JOIN roles r ON r.id = u.role_id
+            WHERE u.username = '$username_aman' AND u.aktif = 1";
+    $hasil = mysqli_query($conn, $sql);
+    $user = mysqli_fetch_assoc($hasil);
 
     if ($user && password_verify($password, $user['password_hash'])) {
-        session_regenerate_id(true);
         $_SESSION['user_id'] = (int)$user['id'];
         $_SESSION['nama'] = $user['nama'];
         $_SESSION['role'] = $user['role'];
@@ -55,8 +59,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <form method="post" action="login.php">
         <p class="abu">Selamat datang</p>
         <h2>Masuk ke akun Anda</h2>
-        <?php if (!empty($error)): ?>
-          <p class="galat"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
+        <?php if ($error !== ''): ?>
+          <p class="galat"><?= htmlspecialchars($error) ?></p>
         <?php endif; ?>
         <label>Username
           <input name="username" placeholder="Masukkan username" required>

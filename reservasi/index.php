@@ -1,22 +1,39 @@
 <?php
-require_once __DIR__ . '/../config/database.php';
-require_once __DIR__ . '/../includes/auth.php';
-require_once __DIR__ . '/../includes/functions.php';
+require_once '../config/koneksi.php';
+require_once '../includes/auth.php';
+require_once '../includes/functions.php';
 wajibRole(['admin', 'petugas']);
 
 $filter = [
-    'cari'       => trim($_GET['cari'] ?? ''),
-    'id_ruangan' => (int)($_GET['id_ruangan'] ?? 0),
-    'status'     => $_GET['status'] ?? '',
-    'tanggal'    => $_GET['tanggal'] ?? '',
+    'cari'       => '',
+    'id_ruangan' => 0,
+    'status'     => '',
+    'tanggal'    => '',
 ];
+if (isset($_GET['cari'])) {
+    $filter['cari'] = trim($_GET['cari']);
+}
+if (isset($_GET['id_ruangan'])) {
+    $filter['id_ruangan'] = (int)$_GET['id_ruangan'];
+}
+if (isset($_GET['status'])) {
+    $filter['status'] = $_GET['status'];
+}
+if (isset($_GET['tanggal'])) {
+    $filter['tanggal'] = $_GET['tanggal'];
+}
 $reservasi = ambilReservasi($conn, $filter);
 $ruangan = ambilRuangan($conn);
+$daftar_status = [
+    'menunggu'  => 'Menunggu',
+    'disetujui' => 'Disetujui',
+    'ditolak'   => 'Ditolak',
+];
 
 $judul = 'Data Reservasi';
 $menu = 'reservasi';
 $root = '../';
-require __DIR__ . '/../includes/header.php';
+require '../includes/header.php';
 ?>
 <div class="judul">
   <div>
@@ -36,7 +53,13 @@ require __DIR__ . '/../includes/header.php';
     <select id="id_ruangan" name="id_ruangan">
       <option value="0">Semua ruangan</option>
       <?php foreach ($ruangan as $r): ?>
-        <option value="<?= (int)$r['id_ruangan'] ?>" <?= $filter['id_ruangan'] === (int)$r['id_ruangan'] ? 'selected' : '' ?>><?= e($r['nama_ruangan']) ?></option>
+        <?php
+        $terpilih = '';
+        if ($filter['id_ruangan'] === (int)$r['id_ruangan']) {
+            $terpilih = 'selected';
+        }
+        ?>
+        <option value="<?= (int)$r['id_ruangan'] ?>" <?= $terpilih ?>><?= e($r['nama_ruangan']) ?></option>
       <?php endforeach; ?>
     </select>
   </div>
@@ -44,8 +67,14 @@ require __DIR__ . '/../includes/header.php';
     <label for="status">Status</label>
     <select id="status" name="status">
       <option value="">Semua status</option>
-      <?php foreach (['menunggu', 'disetujui', 'ditolak'] as $s): ?>
-        <option value="<?= $s ?>" <?= $filter['status'] === $s ? 'selected' : '' ?>><?= ucfirst($s) ?></option>
+      <?php foreach ($daftar_status as $nilai_status => $teks_status): ?>
+        <?php
+        $terpilih = '';
+        if ($filter['status'] === $nilai_status) {
+            $terpilih = 'selected';
+        }
+        ?>
+        <option value="<?= $nilai_status ?>" <?= $terpilih ?>><?= $teks_status ?></option>
       <?php endforeach; ?>
     </select>
   </div>
@@ -84,7 +113,7 @@ require __DIR__ . '/../includes/header.php';
               <?php endforeach; ?>
             <?php endif; ?>
             <a href="form.php?id=<?= (int)$r['id_reservasi'] ?>" class="tombol kecil">Edit</a>
-            <form method="post" action="delete.php" class="inline formHapus">
+            <form method="post" action="delete.php" class="inline" onsubmit="return confirm('Yakin hapus reservasi ini?');">
               <input type="hidden" name="id" value="<?= (int)$r['id_reservasi'] ?>">
               <button type="submit" class="tombol kecil">Hapus</button>
             </form>
@@ -98,9 +127,4 @@ require __DIR__ . '/../includes/header.php';
     </table>
   </div>
 </section>
-<script>
-  $('.formHapus').on('submit', function () {
-    return confirm('Yakin hapus reservasi ini?');
-  });
-</script>
-<?php require __DIR__ . '/../includes/footer.php'; ?>
+<?php require '../includes/footer.php'; ?>

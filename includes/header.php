@@ -11,7 +11,20 @@ $menu_list = [
     'reservasi' => ['reservasi/index.php', 'Data reservasi'],
     'laporan'   => ['laporan/index.php', 'Laporan rekap'],
 ];
-$kunci_pesan = $_GET['pesan'] ?? '';
+
+$kunci_pesan = '';
+if (isset($_GET['pesan'])) {
+    $kunci_pesan = $_GET['pesan'];
+}
+
+$role_label = [
+    'admin'   => 'Admin',
+    'petugas' => 'Petugas',
+];
+$nama_role = $_SESSION['role'];
+if (isset($role_label[$nama_role])) {
+    $nama_role = $role_label[$nama_role];
+}
 ?>
 <!doctype html>
 <html lang="id">
@@ -20,19 +33,24 @@ $kunci_pesan = $_GET['pesan'] ?? '';
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= e($judul) ?></title>
   <link rel="stylesheet" href="<?= $root ?>css/style.css">
-  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">RESERVASI RUANG</div>
-    <div class="user"><strong><?= e($_SESSION['nama']) ?></strong><span><?= e(ucfirst($_SESSION['role'])) ?></span></div>
+    <div class="user"><strong><?= e($_SESSION['nama']) ?></strong><span><?= e($nama_role) ?></span></div>
   </header>
   <div class="app">
     <aside class="sidebar">
       <nav>
         <p class="label">Menu utama</p>
-        <?php foreach ($menu_list as $kunci => [$tujuan, $teks]): ?>
-          <a href="<?= $root . $tujuan ?>" class="menu<?= $kunci === $menu ? ' aktif' : '' ?>"><?= e($teks) ?></a>
+        <?php foreach ($menu_list as $kunci => $item): ?>
+          <?php
+          $kelas = 'menu';
+          if ($kunci === $menu) {
+              $kelas = 'menu aktif';
+          }
+          ?>
+          <a href="<?= $root . $item[0] ?>" class="<?= $kelas ?>"><?= e($item[1]) ?></a>
         <?php endforeach; ?>
         <p class="label">Aksi cepat</p>
         <a href="<?= $root ?>reservasi/form.php" class="menu">Tambah reservasi</a>

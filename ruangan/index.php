@@ -1,16 +1,24 @@
 <?php
-require_once __DIR__ . '/../config/database.php';
-require_once __DIR__ . '/../includes/auth.php';
-require_once __DIR__ . '/../includes/functions.php';
+require_once '../config/koneksi.php';
+require_once '../includes/auth.php';
+require_once '../includes/functions.php';
 wajibRole(['admin', 'petugas']);
 
-$ruangan = ambilRuangan($conn);
+$cari = '';
+if (isset($_GET['cari'])) {
+    $cari = trim($_GET['cari']);
+}
+$ruangan = ambilRuangan($conn, $cari);
 $admin = $_SESSION['role'] === 'admin';
+$jumlah_kolom = 5;
+if ($admin) {
+    $jumlah_kolom = 6;
+}
 
 $judul = 'Data Ruangan';
 $menu = 'ruangan';
 $root = '../';
-require __DIR__ . '/../includes/header.php';
+require '../includes/header.php';
 ?>
 <div class="judul">
   <div>
@@ -22,10 +30,18 @@ require __DIR__ . '/../includes/header.php';
   <?php endif; ?>
 </div>
 
+<form method="get" class="kartu filter">
+  <div>
+    <label for="cari">Nama ruangan atau lokasi</label>
+    <input id="cari" name="cari" value="<?= e($cari) ?>" placeholder="Cari nama ruangan atau lokasi">
+  </div>
+  <button type="submit" class="tombol utama">Cari</button>
+</form>
+
 <section class="kartu">
-  <input id="cari" type="search" placeholder="Cari nama ruangan atau lokasi">
+  <h2>Daftar ruangan</h2>
   <div class="tabel">
-    <table id="tabelRuangan">
+    <table>
       <thead>
         <tr><th>No</th><th>Nama ruangan</th><th>Lokasi</th><th>Kapasitas</th><th>Status</th><?php if ($admin): ?><th>Aksi</th><?php endif; ?></tr>
       </thead>
@@ -40,7 +56,7 @@ require __DIR__ . '/../includes/header.php';
           <?php if ($admin): ?>
           <td class="aksi">
             <a href="form.php?id=<?= (int)$r['id_ruangan'] ?>" class="tombol kecil">Edit</a>
-            <form method="post" action="delete.php" class="inline formHapus">
+            <form method="post" action="delete.php" class="inline" onsubmit="return confirm('Yakin hapus ruangan ini?');">
               <input type="hidden" name="id" value="<?= (int)$r['id_ruangan'] ?>">
               <button type="submit" class="tombol kecil">Hapus</button>
             </form>
@@ -48,19 +64,11 @@ require __DIR__ . '/../includes/header.php';
           <?php endif; ?>
         </tr>
       <?php endforeach; ?>
+      <?php if (!$ruangan): ?>
+        <tr><td colspan="<?= $jumlah_kolom ?>" class="kosong">Data ruangan tidak ditemukan.</td></tr>
+      <?php endif; ?>
       </tbody>
     </table>
   </div>
 </section>
-<script>
-  $('#cari').on('input', function () {
-    const q = $(this).val().toLowerCase();
-    $('#tabelRuangan tbody tr').each(function () {
-      $(this).toggle($(this).text().toLowerCase().includes(q));
-    });
-  });
-  $('.formHapus').on('submit', function () {
-    return confirm('Yakin hapus ruangan ini?');
-  });
-</script>
-<?php require __DIR__ . '/../includes/footer.php'; ?>
+<?php require '../includes/footer.php'; ?>

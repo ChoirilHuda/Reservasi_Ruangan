@@ -1,7 +1,7 @@
 <?php
-require_once '../config/koneksi.php';
-require_once '../includes/auth.php';
-require_once '../includes/functions.php';
+require_once 'config/koneksi.php';
+require_once 'includes/auth.php';
+require_once 'includes/functions.php';
 wajibRole(['admin', 'petugas']);
 
 $cari = '';

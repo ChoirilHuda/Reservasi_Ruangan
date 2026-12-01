@@ -6,7 +6,7 @@ if (!isset($_SESSION)) {
 
 function wajibLogin() {
     if (empty($_SESSION['user_id'])) {
-        header('Location: /Tugas_P13/login.php');
+        header('Location: /login.php');
         exit;
     }
 }
